@@ -12,6 +12,7 @@
 // Quake is a trademark of Id Software, Inc., (c) 1996 Id Software, Inc. All
 // rights reserved.
 
+#include "chosen/online.h"
 #include "hud.h"
 #include "cl_util.h"
 #include "camera.h"
@@ -1153,5 +1154,6 @@ void ShutdownInput( void )
 
 void DLLEXPORT HUD_Shutdown( void )
 {
+	Online_Shutdown();
 	ShutdownInput();
 }

@@ -123,6 +123,12 @@ set (CLDLL_SOURCES
 	../public/safe_snprintf.c
 )
 
+# Half-Life Chosen: online lobbies through a relay server
+list(APPEND CLDLL_SOURCES
+	chosen/netrelay.cpp
+	chosen/online.cpp
+)
+
 list(APPEND CLDLL_SOURCES
 	vgui_int.cpp
 	vgui_ClassMenu.cpp
@@ -171,6 +177,11 @@ include_directories(../utils/vgui/include)
 
 add_library (${CLDLL_LIBRARY} SHARED ${CLDLL_SOURCES})
 target_link_libraries(${CLDLL_LIBRARY} vcs_info)
+find_package(Threads REQUIRED)
+target_link_libraries(${CLDLL_LIBRARY} Threads::Threads)
+if(WIN32)
+	target_link_libraries(${CLDLL_LIBRARY} ws2_32)
+endif()
 
 if (GOLDSOURCE_SUPPORT)
 	target_link_libraries( ${CLDLL_LIBRARY} ${CMAKE_DL_LIBS} )

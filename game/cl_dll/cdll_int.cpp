@@ -18,6 +18,7 @@
 // this implementation handles the linking of the engine to the DLL
 //
 
+#include "chosen/online.h"
 #include "hud.h"
 #include "cl_util.h"
 #include "netadr.h"
@@ -225,6 +226,7 @@ void DLLEXPORT HUD_Init( void )
 	InitInput();
 	gHUD.Init();
 	Scheme_Init();
+	Online_Init();
 }
 
 /*
@@ -287,6 +289,7 @@ Called by engine every frame that client .dll is loaded
 void DLLEXPORT HUD_Frame( double time )
 {
 	GetClientVoiceMgr()->Frame(time);
+	Online_Frame(time);
 }
 
 /*
