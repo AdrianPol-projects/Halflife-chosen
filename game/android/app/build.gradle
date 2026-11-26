@@ -9,7 +9,7 @@ android {
     namespace 'com.example.hlsdk'
 
     defaultConfig {
-        applicationId 'com.example.hlsdk'
+        applicationId 'com.adrianpol.halflifechosen.valve' // Half-Life Chosen: the Half-Life game code
         versionName '1.0'
         versionCode getBuildNum()
         minSdkVersion 3

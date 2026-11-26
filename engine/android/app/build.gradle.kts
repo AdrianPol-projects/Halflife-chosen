@@ -14,7 +14,7 @@ extensions.configure<ApplicationExtension> {
 	compileSdk = 35
 
 	defaultConfig {
-		applicationId = "su.xash.engine"
+		applicationId = "com.adrianpol.halflifechosen" // Half-Life Chosen: its own app, next to an official Xash3D
 		versionName = "0.21-" + getGitHash()
 		versionCode = getBuildNum()
 		minSdk = 21

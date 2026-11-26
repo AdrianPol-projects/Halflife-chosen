@@ -74,8 +74,12 @@ def main():
 			  "-DSDL_VULKAN=OFF", "-DSDL_OFFSCREEN=OFF", "-DSDL_STATIC=OFF")
 
 	# configure hlsdk-portable
-	hlsdk_path = os.path.join(args.wscript_path, "3rdparty", "hlsdk-portable")
-	check_repo("hlsdk-portable", "mobile_hacks", "https://github.com/FWGS/hlsdk-portable", hlsdk_path)
+	# Half-Life Chosen: the game code with the online lobbies (../game) goes into the APK instead of
+	# FWGS' mobile_hacks branch
+	hlsdk_path = os.path.normpath(os.path.join(args.wscript_path, "..", "game"))
+	if not os.path.isfile(os.path.join(hlsdk_path, "CMakeLists.txt")):
+		hlsdk_path = os.path.join(args.wscript_path, "3rdparty", "hlsdk-portable")
+		check_repo("hlsdk-portable", "mobile_hacks", "https://github.com/FWGS/hlsdk-portable", hlsdk_path)
 
 	hlsdk_out_path = os.path.join(args.configuration_dir, "hlsdk-portable")
 

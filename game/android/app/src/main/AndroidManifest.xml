@@ -5,7 +5,7 @@
     <application
         android:forceQueryable="true"
         android:icon="@android:mipmap/sym_def_app_icon"
-        android:label="hlsdk-portable"
+        android:label="Half-Life Chosen"
         tools:targetApi="r">
 
         <meta-data
@@ -28,6 +28,7 @@
     </application>
 
     <queries>
+        <package android:name="com.adrianpol.halflifechosen" />
         <package android:name="su.xash.engine" />
         <package android:name="su.xash.engine.test" />
     </queries>
