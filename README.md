@@ -14,7 +14,7 @@ Half-Life isn't a Build engine game, so this doesn't build on EDuke32 or NBlood.
 You need your own Half-Life (Steam): its `valve` folder has all the game data.
 
 > **Status: work in progress, not published.** The lobby code is done and tested, but the full game
-> hasn't been built and played yet. Nothing here is on GitHub.
+> hasn't been built and played yet. The builds (`.github/workflows/build.yml`) run only when started by hand, and haven't been run yet.
 
 ## What's done
 
