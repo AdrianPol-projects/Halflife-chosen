@@ -1,10 +1,11 @@
 name: Builds
 
-# Half-Life Chosen: Linux (x86_64) and Android, as artifacts. Draft: written before the repository
-# went to GitHub and not run yet. Windows comes next (the engine's own scripts/gha/build_win32.sh is
-# the model).
+# Half-Life Chosen: Windows, Linux (x86_64) and Android as artifacts; a v* tag makes a release.
 
 'on':
+  push:
+    branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -29,6 +30,40 @@ jobs:
         with:
           name: halflife-chosen-linux-x64
           path: HalfLifeChosen-linux-x64.tar.gz
+          if-no-files-found: error
+
+  # Engine as in engine/scripts/gha/build_win32.sh (no ffmpeg, no signing), game code with CMake/MSVC.
+  windows:
+    name: Windows x64
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Submodules and SDL2
+        run: |
+          git submodule update --init --depth 1             engine/3rdparty/mainui engine/3rdparty/extras/xash-extras engine/3rdparty/opus/opus             engine/3rdparty/bzip2/bzip2 engine/3rdparty/MultiEmulator engine/3rdparty/libogg/libogg             engine/3rdparty/vorbis/vorbis-src engine/3rdparty/opusfile/opusfile             engine/3rdparty/library_suffix engine/3rdparty/mbedtls/mbedtls engine/3rdparty/freevgui             engine/3rdparty/mpg123/mpg123 game/freevgui
+          curl -fL https://libsdl.org/release/SDL2-devel-2.32.10-VC.zip -o SDL2.zip
+          unzip -q SDL2.zip -d engine && mv engine/SDL2-2.32.10 engine/SDL2_VC
+      - name: Engine
+        working-directory: engine
+        run: |
+          ./waf.bat configure -s SDL2_VC -T release -8 || { cat build/config.log; exit 1; }
+          ./waf.bat build
+          ./waf.bat install --destdir=../out
+          cp SDL2_VC/lib/x64/SDL2.dll ../out/
+      - name: Game code
+        run: |
+          cmake -S game -B build/game -A x64 -D64BIT=ON -DGAMEDIR=valve
+          cmake --build build/game --config Release
+          cmake --install build/game --config Release --prefix out
+      - name: Package
+        run: cd out && 7z a ../HalfLifeChosen-windows-x64.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: halflife-chosen-windows-x64
+          path: HalfLifeChosen-windows-x64.zip
           if-no-files-found: error
 
   # One APK: the engine, the menus and the Half-Life game code with the lobbies (the engine's
@@ -62,3 +97,18 @@ jobs:
           name: halflife-chosen-android
           path: engine/android/app/build/outputs/apk/continuous/*.apk
           if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, linux, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
