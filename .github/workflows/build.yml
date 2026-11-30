@@ -88,8 +88,9 @@ jobs:
             engine/3rdparty/bzip2/bzip2 engine/3rdparty/MultiEmulator engine/3rdparty/libogg/libogg \
             engine/3rdparty/vorbis/vorbis-src engine/3rdparty/opusfile/opusfile \
             engine/3rdparty/library_suffix engine/3rdparty/mbedtls/mbedtls engine/3rdparty/freevgui \
-            engine/3rdparty/mpg123/mpg123 game/freevgui engine/3rdparty/nanogl engine/3rdparty/gl4es/gl4es \
-            engine/3rdparty/libbacktrace/libbacktrace
+            engine/3rdparty/mpg123/mpg123 game/freevgui engine/3rdparty/libbacktrace/libbacktrace
+          # "update = none" in .gitmodules: only fetched when asked for with --checkout
+          git submodule update --init --checkout --depth 1 engine/3rdparty/nanogl engine/3rdparty/gl4es/gl4es
       - name: Build
         working-directory: engine/android
         run: ./gradlew assembleContinuous --no-daemon
