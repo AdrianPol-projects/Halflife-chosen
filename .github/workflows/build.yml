@@ -59,7 +59,7 @@ jobs:
           cmake --build build/game --config Release
           cmake --install build/game --config Release --prefix out
       - name: Package
-        run: cd out && 7z a ../HalfLifeChosen-windows-x64.zip .
+        run: cd out && 7z a ../HalfLifeChosen-windows-x64.zip . "-x!*.pdb"
       - uses: actions/upload-artifact@v4
         with:
           name: halflife-chosen-windows-x64

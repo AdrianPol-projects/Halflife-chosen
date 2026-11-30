@@ -13,18 +13,28 @@ Half-Life isn't a Build engine game, so this doesn't build on EDuke32 or NBlood.
 
 You need your own Half-Life (Steam): its `valve` folder has all the game data.
 
-> **Status: work in progress, not published.** The lobby code is done and tested, but the full game
-> hasn't been built and played yet. The builds (`.github/workflows/build.yml`) run only when started by hand, and haven't been run yet.
+> **Status: early test builds.** Windows, Linux and Android build on every push
+> (`.github/workflows/build.yml`), and tagged versions are on the
+> [Releases](https://github.com/AdrianPol-projects/Halflife-chosen/releases) page. The lobby code is
+> tested against a local relay, but online games haven't been played on real machines yet.
+
+## Playing
+
+- **Windows / Linux:** unpack the zip / tarball from Releases, copy the `valve` folder of your
+  Half-Life (Steam: `steamapps/common/Half-Life/valve`) next to `xash3d`, keep the `valve` folder's
+  `cl_dlls` and `dlls` from the download (they have the lobbies), and start `xash3d`. Linux needs
+  SDL2 installed (`sudo apt install libsdl2-2.0-0` or your distribution's package).
+- **Android:** install the APK and put the `valve` folder into `xash` in the main storage.
 
 ## What's done
 
 | | |
 | --- | --- |
 | Engine and game code imported at fixed versions; third-party libraries as submodules | done |
-| Game libraries (`hl`, `client`) build on Linux with CMake | done, checked |
+| Windows x64, Linux x86_64 and Android builds in CI; a `v*` tag makes a release with all three | done |
 | **Online lobbies** through the relay server of NotBlood Chosen (no port forwarding), private lobbies, lobby chat, stats for the dashboard | done, tested with a local relay (see below) |
-| Android: its own app ids (`com.adrianpol.halflifechosen`), the engine APK builds this `game/` | done, not built yet |
-| Linux build script, CI workflow draft | written, not run |
+| Android: its own app ids (`com.adrianpol.halflifechosen`), the engine APK builds this `game/` | done |
+| Relay site `SITE=halflife` (NotBlood Chosen's `server/relay.py`) | done |
 
 ## Online play
 
@@ -66,9 +76,8 @@ through the tunnel. It passes: list, host (`maxplayers 8; deathmatch 1; map cros
 
 ## Next
 
-1. **First full build and a real game.** Build the engine and play: host on one machine and join
-   from another through the relay. Then check the dashboard on a relay started with `SITE=halflife`
-   (that site name still has to be added to `relay.py`, like `SITE=duke`).
+1. **A real online game.** Host on one machine and join from another through the relay, then check
+   the dashboard on a relay started with `SITE=halflife`.
 2. **Lobbies in the menus.** The menus are `engine/3rdparty/mainui` (FWGS' mainui_cpp, a submodule).
    An ONLINE page (server, host, join, list, password, chat) means making it our own copy instead
    of a submodule.
@@ -78,18 +87,16 @@ through the tunnel. It passes: list, host (`maxplayers 8; deathmatch 1; map cros
    Chosen show the behaviour to aim for: navigation from the map, weapon choice, aim with human
    errors, personalities.
 5. **Android** release build, signing, and touch layout tuning. Xash3D already has touch controls.
-6. Windows build in CI, release packaging, version in one place (`CHOSEN_VERSION`).
+6. Version in one place (`CHOSEN_VERSION`), signed Android release builds.
 
-## Before publishing
+## Licenses
 
-- **Name:** "Half-Life" is Valve's trademark. Xash3D and hlsdk-portable avoid it in their own names.
-  A public project may be better off with another name.
-- **Licenses:** the engine is GPL 3; the game code is under Valve's Half-Life SDK license (free,
-  non-commercial; its `LICENSE` has to stay with it). `netrelay.cpp` and `online.cpp` are linked into
-  the SDK-licensed client library, so they need a license that fits next to the SDK license. They
-  are your own code (from NotBlood Chosen), so a permissive license like MIT for these files would
-  work. That is your call.
-- **Game data:** never include anything from `valve`. Players bring their own Half-Life.
+- `engine/`: GPL 3 (Xash3D FWGS).
+- `game/`: Valve's Half-Life SDK license (free, non-commercial; `game/LICENSE`).
+- `game/cl_dll/chosen/` (the online lobbies): MIT, see its `LICENSE`.
+- No game data: players bring their own Half-Life `valve` folder.
+
+Half-Life is a trademark of Valve; this project isn't made or endorsed by Valve.
 
 ## Credits
 
