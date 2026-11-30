@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Submodules and SDL2
         run: |
-          git submodule update --init --depth 1             engine/3rdparty/mainui engine/3rdparty/extras/xash-extras engine/3rdparty/opus/opus             engine/3rdparty/bzip2/bzip2 engine/3rdparty/MultiEmulator engine/3rdparty/libogg/libogg             engine/3rdparty/vorbis/vorbis-src engine/3rdparty/opusfile/opusfile             engine/3rdparty/library_suffix engine/3rdparty/mbedtls/mbedtls engine/3rdparty/freevgui             engine/3rdparty/mpg123/mpg123 game/freevgui
+          git submodule update --init --recursive --depth 1             engine/3rdparty/mainui engine/3rdparty/extras/xash-extras engine/3rdparty/opus/opus             engine/3rdparty/bzip2/bzip2 engine/3rdparty/MultiEmulator engine/3rdparty/libogg/libogg             engine/3rdparty/vorbis/vorbis-src engine/3rdparty/opusfile/opusfile             engine/3rdparty/library_suffix engine/3rdparty/mbedtls/mbedtls engine/3rdparty/freevgui             engine/3rdparty/mpg123/mpg123 game/freevgui
           curl -fL https://libsdl.org/release/SDL2-devel-2.32.10-VC.zip -o SDL2.zip
           unzip -q SDL2.zip -d engine && mv engine/SDL2-2.32.10 engine/SDL2_VC
       - name: Engine
@@ -83,7 +83,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" "platforms;android-35" "ndk;29.0.14206865" > /dev/null
       - name: Submodules
         run: |
-          git submodule update --init --depth 1 \
+          git submodule update --init --recursive --depth 1 \
             engine/3rdparty/mainui engine/3rdparty/extras/xash-extras engine/3rdparty/opus/opus \
             engine/3rdparty/bzip2/bzip2 engine/3rdparty/MultiEmulator engine/3rdparty/libogg/libogg \
             engine/3rdparty/vorbis/vorbis-src engine/3rdparty/opusfile/opusfile \
