@@ -18,8 +18,9 @@ git submodule update --init --recursive --depth 1 \
 
 # engine (64-bit; the game libraries below match it)
 cd "$ROOT/engine"
-python3 waf configure -T release --64bits --prefix="$OUT"
-python3 waf build install -j"$JOBS"
+python3 waf configure -T release --64bits --enable-bundled-deps
+python3 waf build -j"$JOBS"
+python3 waf install --destdir="$OUT"
 
 # Half-Life game code: cl_dlls/client_amd64.so and dlls/hl_amd64.so in valve/
 cmake -S "$ROOT/game" -B "$ROOT/build/game" -DCMAKE_BUILD_TYPE=Release -D64BIT=ON -DGAMEDIR=valve

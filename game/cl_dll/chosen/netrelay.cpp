@@ -2,15 +2,8 @@
 /*
 This file is part of NotBlood Chosen, Duke Chosen and Half-Life Chosen.
 
-NotBlood is free software; you can redistribute it and/or
-modify it under the terms of the GNU General Public License version 2
-as published by the Free Software Foundation.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-
-See the GNU General Public License for more details.
+In Half-Life Chosen this file is under the MIT license (see LICENSE next to it), so it can
+be linked into the client library next to the Half-Life SDK code.
 */
 //-------------------------------------------------------------------------
 
@@ -21,6 +14,9 @@ See the GNU General Public License for more details.
 #ifdef _WIN32
 # ifndef WIN32_LEAN_AND_MEAN
 #  define WIN32_LEAN_AND_MEAN
+# endif
+# ifndef NOMINMAX
+#  define NOMINMAX  // windows.h min/max macros break std::min/std::max
 # endif
 # include <winsock2.h>
 # include <ws2tcpip.h>

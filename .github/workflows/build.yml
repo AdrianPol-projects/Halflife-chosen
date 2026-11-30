@@ -92,6 +92,9 @@ jobs:
       - name: Build
         working-directory: engine/android
         run: ./gradlew assembleContinuous --no-daemon
+      - name: Configure logs
+        if: failure()
+        run: find engine/android/app/.cxx -name config.log -o -name CMakeError.log -o -name CMakeOutput.log | xargs -r tail -n 60
       - uses: actions/upload-artifact@v4
         with:
           name: halflife-chosen-android
