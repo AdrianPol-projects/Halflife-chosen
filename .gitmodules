@@ -1,6 +1,3 @@
-[submodule "engine/mainui"]
-	path = engine/3rdparty/mainui
-	url = https://github.com/FWGS/mainui_cpp
 [submodule "engine/ref_gl/nanogl"]
 	path = engine/3rdparty/nanogl
 	url = https://github.com/FWGS/nanogl
@@ -80,3 +77,6 @@
 [submodule "game/freevgui"]
 	path = game/freevgui
 	url = https://github.com/FWGS/freevgui.git
+[submodule "engine/3rdparty/mainui/miniutl"]
+	path = engine/3rdparty/mainui/miniutl
+	url = https://github.com/FWGS/miniutl

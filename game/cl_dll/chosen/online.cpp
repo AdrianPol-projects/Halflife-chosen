@@ -44,6 +44,8 @@ enum Step
 enum Action { kActNone, kActHost, kActJoin, kActList };
 
 cvar_t *pServer, *pKey, *pPassword;
+// for the ONLINE menu page: the last message and the lobbies of the last list
+bool bMenuCvars;
 
 int nStep = kStepIdle;
 int nAction = kActNone;
@@ -69,6 +71,7 @@ void say(const char *fmt, ...)
     vsnprintf(buf, sizeof(buf), fmt, va);
     va_end(va);
     gEngfuncs.Con_Printf("Online: %s\n", buf);
+    if (bMenuCvars) gEngfuncs.Cvar_Set("online_state", buf);
 }
 
 void setStep(int step)
@@ -276,6 +279,7 @@ void printLobbies(const std::string &all)
     // after the first line: name host players max state mod version [bots private map]
     size_t p = all.find('\n');
     int n = 0;
+    std::string menu;   // online_lobbies for the menu: name, host, players, max, playing, locked; a line each
     while (p != std::string::npos)
     {
         size_t e = all.find('\n', p + 1);
@@ -286,8 +290,11 @@ void printLobbies(const std::string &all)
         say("\"%s\": host %s, %s/%s players, %s%s%s", msgField(line, 0).c_str(), msgField(line, 1).c_str(), msgField(line, 2).c_str(),
             msgField(line, 3).c_str(), msgField(line, 5).empty() ? "?" : msgField(line, 5).c_str(),
             msgField(line, 4) == "waiting" ? "" : ", playing", msgField(line, 8) == "1" ? ", locked" : "");
+        menu += msgField(line, 0) + "\t" + msgField(line, 1) + "\t" + msgField(line, 2) + "\t" + msgField(line, 3) + "\t" +
+            (msgField(line, 4) == "waiting" ? "0" : "1") + "\t" + (msgField(line, 8) == "1" ? "1" : "0") + "\n";
         n++;
     }
+    if (bMenuCvars) gEngfuncs.Cvar_Set("online_lobbies", menu.c_str());
     if (!n)
         say("no Half-Life Chosen lobbies on %s right now", serverAddress());
 }
@@ -311,8 +318,9 @@ void handleText(const std::string &msg)
         if (!hostMap.empty())
         {
             char buf[128];
-            snprintf(buf, sizeof(buf), "maxplayers %d; deathmatch 1; bot_quota %d; map %s\n", nMaxPlayers + nBots, nBots,
-                     hostMap.c_str());
+            // bot_quota after map: the server library (which has the cvar) loads with the first map
+            snprintf(buf, sizeof(buf), "maxplayers %d; deathmatch 1; map %s; bot_quota %d\n", nMaxPlayers + nBots,
+                     hostMap.c_str(), nBots);
             gEngfuncs.pfnClientCmd(buf);
         }
     }
@@ -402,6 +410,9 @@ void Online_Init(void)
     pServer = gEngfuncs.pfnRegisterVariable("online_server", CHOSEN_PUBLIC_SERVER, FCVAR_ARCHIVE);
     pKey = gEngfuncs.pfnRegisterVariable("online_key", "", FCVAR_ARCHIVE);
     pPassword = gEngfuncs.pfnRegisterVariable("online_password", "", 0);
+    gEngfuncs.pfnRegisterVariable("online_state", "", 0);
+    gEngfuncs.pfnRegisterVariable("online_lobbies", "", 0);
+    bMenuCvars = gEngfuncs.Cvar_Set != NULL;
     gEngfuncs.pfnAddCommand("online_host", CmdHost);
     gEngfuncs.pfnAddCommand("online_join", CmdJoin);
     gEngfuncs.pfnAddCommand("online_list", CmdList);

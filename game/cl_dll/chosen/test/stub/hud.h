@@ -21,6 +21,7 @@ typedef struct
     const char *(*pfnGetLevelName)(void);
     cl_entity_t *(*GetEntityByIndex)(int idx);
     const char *(*pfnGetGameDirectory)(void);
+    void (*Cvar_Set)(const char *name, const char *value);
 } cl_enginefunc_t;
 extern cl_enginefunc_t gEngfuncs;
 struct extra_player_info_t { short frags, deaths; };
