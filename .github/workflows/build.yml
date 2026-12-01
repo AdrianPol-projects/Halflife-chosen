@@ -94,6 +94,13 @@ jobs:
       - name: Build
         working-directory: engine/android
         run: ./gradlew assembleContinuous --no-daemon
+      # a library whose CMake step fails is simply left out of the APK: check they are all there
+      - name: Check the APK
+        run: |
+          l=$(unzip -l engine/android/app/build/outputs/apk/continuous/*.apk)
+          for so in libxash libmenu libclient_android_arm64 libhl_android_arm64 libSDL2; do
+            echo "$l" | grep -q "arm64-v8a/$so.so" || { echo "missing $so.so"; exit 1; }
+          done
       - name: Configure logs
         if: failure()
         run: find engine/android/app/.cxx -name config.log -o -name CMakeError.log -o -name CMakeOutput.log | xargs -r tail -n 60
