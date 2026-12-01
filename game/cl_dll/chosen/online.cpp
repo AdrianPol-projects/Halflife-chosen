@@ -18,11 +18,11 @@
 #include "online.h"
 
 #define CHOSEN_NAME "Half-Life Chosen"
-#define CHOSEN_VERSION "0.1"
+#define CHOSEN_VERSION "1.1"
 
 // the relay server this build uses when online_server is empty
 #ifndef CHOSEN_PUBLIC_SERVER
-#define CHOSEN_PUBLIC_SERVER ""
+#define CHOSEN_PUBLIC_SERVER "halflife.pi-mole.com"
 #endif
 
 #define kDefaultGamePort 27015
@@ -49,6 +49,7 @@ int nStep = kStepIdle;
 int nAction = kActNone;
 std::string lobbyName, hostMap;
 int nMaxPlayers = 8;
+int nBots = 0;   // bots the host adds (bot_quota), on top of the players
 std::chrono::steady_clock::time_point stepStart;
 double nextStats;
 
@@ -179,7 +180,7 @@ void CmdHost(void)
 {
     if (gEngfuncs.Cmd_Argc() < 2)
     {
-        say("usage: online_host <lobby name> [map] [players]");
+        say("usage: online_host <lobby name> [map] [players] [bots]");
         return;
     }
     lobbyName = cleanField(gEngfuncs.Cmd_Argv(1)).substr(0, 24);
@@ -187,6 +188,9 @@ void CmdHost(void)
     nMaxPlayers = gEngfuncs.Cmd_Argc() >= 4 ? atoi(gEngfuncs.Cmd_Argv(3)) : 8;
     if (nMaxPlayers < 2) nMaxPlayers = 2;
     if (nMaxPlayers > 32) nMaxPlayers = 32;
+    nBots = gEngfuncs.Cmd_Argc() >= 5 ? atoi(gEngfuncs.Cmd_Argv(4)) : 0;
+    if (nBots < 0) nBots = 0;
+    if (nBots > 32 - nMaxPlayers) nBots = 32 - nMaxPlayers;
     start(kActHost);
 }
 
@@ -307,7 +311,8 @@ void handleText(const std::string &msg)
         if (!hostMap.empty())
         {
             char buf[128];
-            snprintf(buf, sizeof(buf), "maxplayers %d; deathmatch 1; map %s\n", nMaxPlayers, hostMap.c_str());
+            snprintf(buf, sizeof(buf), "maxplayers %d; deathmatch 1; bot_quota %d; map %s\n", nMaxPlayers + nBots, nBots,
+                     hostMap.c_str());
             gEngfuncs.pfnClientCmd(buf);
         }
     }

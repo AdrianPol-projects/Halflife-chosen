@@ -8,7 +8,7 @@
 //   online_server blood.pi-mole.com      the relay server (empty: the public one this build knows)
 //   online_key KEY                       its key (not needed on a public server)
 //   online_password secret               a password for a private lobby (host and players)
-//   online_host "Friday frags" [map] [players]   opens a lobby, starts the map (default crossfire, 8)
+//   online_host "Friday frags" [map] [players] [bots]   opens a lobby, starts the map (default crossfire, 8, 0 bots)
 //   online_join "Friday frags"           joins it: connects to the host through the relay
 //   online_list                          lists the open Half-Life Chosen lobbies
 //   online_say text                      a chat line to everybody in the lobby

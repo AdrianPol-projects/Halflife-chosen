@@ -59,6 +59,7 @@ set (SVDLL_SOURCES
 	bullsquid.cpp
 	buttons.cpp
 	cbase.cpp
+	chosen/bot.cpp
 	client.cpp
 	combat.cpp
 	controller.cpp
