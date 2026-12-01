@@ -1,5 +1,7 @@
-The files in this folder (netrelay.cpp, netrelay.h, online.cpp, online.h and test/) are under the
-MIT license. The rest of game/ is under the Half-Life SDK license (game/LICENSE); engine/ is GPL 3.
+Half-Life Chosen's own code is under the MIT license: the files in this folder (netrelay.cpp,
+netrelay.h, online.cpp, online.h and test/), game/dlls/chosen/ (the bots) and
+engine/3rdparty/mainui/menus/Online.cpp (the ONLINE page). The rest of game/ is under the
+Half-Life SDK license (game/LICENSE); engine/ is GPL 3.
 
 MIT License
 

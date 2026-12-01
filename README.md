@@ -1,7 +1,8 @@
 # Half-Life Chosen
 
-**Half-Life with online lobbies through your own server, a live game dashboard, and later bots and
-an Android version with touch controls**: the idea of NotBlood Chosen and Duke Chosen, for Half-Life.
+**Half-Life with online lobbies through a server of its own (no port forwarding), bots, a live game
+dashboard and an Android version with touch controls**: the idea of NotBlood Chosen and Duke Chosen,
+for Half-Life.
 
 Half-Life isn't a Build engine game, so this doesn't build on EDuke32 or NBlood. It builds on:
 
@@ -13,18 +14,27 @@ Half-Life isn't a Build engine game, so this doesn't build on EDuke32 or NBlood.
 
 You need your own Half-Life (Steam): its `valve` folder has all the game data.
 
-> **Status: early test builds.** Windows, Linux and Android build on every push
-> (`.github/workflows/build.yml`), and tagged versions are on the
-> [Releases](https://github.com/AdrianPol-projects/Halflife-chosen/releases) page. The lobby code is
-> tested against a local relay, but online games haven't been played on real machines yet.
+> **Status: test builds.** Windows, Linux and Android build on every push
+> (`.github/workflows/build.yml`); tagged versions are on the
+> [Releases](https://github.com/AdrianPol-projects/Halflife-chosen/releases) page. The lobbies are
+> tested against a relay with a stand-in engine, the bots and the ONLINE page only compiled: none of
+> it has been played with real Half-Life files yet. Reports welcome.
 
 ## Playing
 
 - **Windows / Linux:** unpack the zip / tarball from Releases, copy the `valve` folder of your
   Half-Life (Steam: `steamapps/common/Half-Life/valve`) next to `xash3d`, keep the `valve` folder's
-  `cl_dlls` and `dlls` from the download (they have the lobbies), and start `xash3d`. Linux needs
-  SDL2 installed (`sudo apt install libsdl2-2.0-0` or your distribution's package).
+  `cl_dlls` and `dlls` from the download (they have the lobbies and bots), and start `xash3d`. Linux
+  needs SDL2 installed (`sudo apt install libsdl2-2.0-0` or your distribution's package).
 - **Android:** install the APK and put the `valve` folder into `xash` in the main storage.
+
+**Online:** Multiplayer → **Online**. Host a lobby (name, map, players, bots, password) or pick one
+from the list and join it. Games go through the public server **halflife.pi-mole.com**, which also
+shows a live view of the games at https://halflife.pi-mole.com.
+
+**Bots:** the Bots field on the Online page and on Multiplayer → LAN game → Create game, or in the
+console: `bot_quota 4` keeps 4 bots in the game (also after a map change), `addbot [skill] [name]`
+adds one, `kickbots` removes them, `bot_skill 1-5` sets how good new bots are (default 3).
 
 ## What's done
 
@@ -33,37 +43,37 @@ You need your own Half-Life (Steam): its `valve` folder has all the game data.
 | Engine and game code imported at fixed versions; third-party libraries as submodules | done |
 | Windows x64, Linux x86_64 and Android builds in CI; a `v*` tag makes a release with all three | done |
 | **Online lobbies** through the relay server of NotBlood Chosen (no port forwarding), private lobbies, lobby chat, stats for the dashboard | done, tested with a local relay (see below) |
+| **Public server** halflife.pi-mole.com (relay `SITE=halflife` on the Pi), the default for `online_server` | done, live |
+| **ONLINE page** in the menus (Multiplayer → Online), Bots field in Create game | done, compiled, not played |
+| **Bots** (`game/dlls/chosen/bot.cpp`): roam without waypoints, steer around walls, drops and lava, pick up weapons/ammo/health, choose a weapon for the distance, aim with skill-based error and reaction time, strafe, respawn | done, compiled, not played |
 | Android: its own app ids (`com.adrianpol.halflifechosen`), the engine APK builds this `game/` | done |
-| Relay site `SITE=halflife` (NotBlood Chosen's `server/relay.py`) | done |
 
-## Online play
+## Online play in the console
 
 Half-Life's own multiplayer stays as it is; only its UDP packets travel through the relay
 (`game/cl_dll/chosen/netrelay.cpp`, the same code as NotBlood Chosen's and Duke Chosen's). The host's
 server gets remote players on its port, and a joining player connects to a local tunnel port.
 Players can join a game that's already running, as Half-Life allows.
 
-In the console (`~`):
-
 ```
-online_server blood.pi-mole.com          the relay (any NotBlood Chosen server/; a public one needs no key)
-online_key KEY                           its key, for a private server
-online_password secret                   a private lobby (host and players set the same)
-online_host "Friday frags" crossfire 8   opens a lobby and starts the map for up to 8 players
-online_join "Friday frags"               joins it
-online_list                              the open lobbies
-online_say hi                            chat to everybody in the lobby
+online_server halflife.pi-mole.com         the relay (empty: the public one; any NotBlood Chosen server/ works)
+online_key KEY                             its key, for a private server
+online_password secret                     a private lobby (host and players set the same)
+online_host "Friday frags" crossfire 8 2   opens a lobby, starts the map for up to 8 players and adds 2 bots
+online_join "Friday frags"                 joins it
+online_list                                the open lobbies
+online_say hi                              chat to everybody in the lobby
 online_leave, online_status
 ```
 
 Lobbies only match players with the same game folder (`valve`, or a mod's) and the same Half-Life
 Chosen version. The host sends the dashboard names, frags, deaths, ping and positions; the
-dashboard doesn't draw Half-Life maps yet.
+dashboard doesn't draw Half-Life maps yet. The ONLINE page runs these commands and reads the
+client library's `online_state` and `online_lobbies` cvars.
 
 **Test:** `game/cl_dll/chosen/test/run_test.sh` builds the real `online.cpp` and `netrelay.cpp`
 against stand-in engine headers, runs a relay, a host and a player, and sends a datagram both ways
-through the tunnel. It passes: list, host (`maxplayers 8; deathmatch 1; map crossfire`), join
-(`connect 127.0.0.1:<port>`) and the round trip.
+through the tunnel. It passes: list, host, join (`connect 127.0.0.1:<port>`) and the round trip.
 
 ## Building
 
@@ -73,32 +83,28 @@ through the tunnel. It passes: list, host (`maxplayers 8; deathmatch 1; map cros
   (needs `game/freevgui`: `git submodule update --init game/freevgui`).
 - **Android:** `cd engine/android && ./gradlew assembleContinuous`. This makes one APK with the
   engine, the menus and `game/`. Put Half-Life's `valve` folder into `xash` in the main storage.
+- The menus (`engine/3rdparty/mainui`, FWGS' mainui_cpp) are part of this repository so they can have
+  Half-Life Chosen's pages (`menus/Online.cpp`); only its `miniutl` is a submodule.
 
 ## Next
 
-1. **A real online game.** Host on one machine and join from another through the relay, then check
-   the dashboard on a relay started with `SITE=halflife`.
-2. **Lobbies in the menus.** The menus are `engine/3rdparty/mainui` (FWGS' mainui_cpp, a submodule).
-   An ONLINE page (server, host, join, list, password, chat) means making it our own copy instead
-   of a submodule.
-3. **Public server and website.** For example halflife.pi-mole.com: one more relay container on the
-   Pi, like duke.pi-mole.com. Then `CHOSEN_PUBLIC_SERVER` in `online.cpp`.
-4. **Bots** in the server library (`game/dlls`). Half-Life has none of its own; the bots of NotBlood
-   Chosen show the behaviour to aim for: navigation from the map, weapon choice, aim with human
-   errors, personalities.
-5. **Android** release build, signing, and touch layout tuning. Xash3D already has touch controls.
-6. Version in one place (`CHOSEN_VERSION`), signed Android release builds.
+1. **Play it:** a real online game between two machines, with bots, and fix what that shows.
+2. **Bots:** ladders, lifts and buttons (they don't use them yet), team games, chat.
+3. **Android:** signed release build and touch layout tuning (Xash3D already has touch controls).
+4. Half-Life maps on the dashboard.
 
 ## Licenses
 
-- `engine/`: GPL 3 (Xash3D FWGS).
+- `engine/`: GPL 3 (Xash3D FWGS); the menus (`engine/3rdparty/mainui`): GPL, see their file headers.
 - `game/`: Valve's Half-Life SDK license (free, non-commercial; `game/LICENSE`).
-- `game/cl_dll/chosen/` (the online lobbies): MIT, see its `LICENSE`.
+- Half-Life Chosen's own code: MIT, see `game/cl_dll/chosen/LICENSE` (the lobbies in
+  `game/cl_dll/chosen/`, the bots in `game/dlls/chosen/`, the ONLINE page `menus/Online.cpp`).
 - No game data: players bring their own Half-Life `valve` folder.
 
 Half-Life is a trademark of Valve; this project isn't made or endorsed by Valve.
 
 ## Credits
 
-Xash3D FWGS by Uncle Mike and the FWGS team (a1batross, mittorn and many others); hlsdk-portable by
-FWGS; the Half-Life SDK and Half-Life by Valve. The online lobbies come from NotBlood Chosen.
+Xash3D FWGS and mainui_cpp by Uncle Mike and the FWGS team (a1batross, mittorn and many others);
+hlsdk-portable by FWGS; the Half-Life SDK and Half-Life by Valve. The online lobbies come from
+NotBlood Chosen.
