@@ -14,7 +14,9 @@ separated by tabs).
 #include "Field.h"
 #include "PicButton.h"
 #include "Table.h"
+#include "SpinControl.h"
 #include "utlvector.h"
+#include "StringArrayModel.h"
 
 #define ART_BANNER "gfx/shell/head_multi"
 
@@ -158,6 +160,8 @@ public:
 		players = bound( 2, players, MAX_CLIENTS );
 		bots = bound( 0, bots, MAX_CLIENTS - players );
 		SetPassword();
+		EngFuncs::CvarSetValue( "online_gungame", match.GetCurrentValue());
+		EngFuncs::CvarSetValue( "online_mutator", mutator.GetCurrentValue());
 		if( EngFuncs::GetCvarFloat( "host_serverstate" ))
 			EngFuncs::HostEndGame( "starting new server" );
 		EngFuncs::ClientCmdF( false, "online_host \"%s\" \"%s\" %d %d\n", name, map, players, bots );
@@ -175,6 +179,7 @@ public:
 	void Leave() { EngFuncs::ClientCmd( false, "online_leave\n" ); }
 
 	CMenuField server, lobbyName, mapName, maxPlayers, botCount, password;
+	CMenuSpinControl match, mutator;
 	CMenuTable lobbies;
 	CMenuLobbyModel lobbiesModel;
 	CMenuAction state;
@@ -251,6 +256,20 @@ void CMenuOnline::_Init( void )
 	AddItem( botCount );
 	AddItem( password );
 	AddItem( server );
+	static const char *matchStr[] = { L( "Deathmatch" ), L( "Gun Game" ) };
+	static CStringArrayModel matchModel( matchStr, V_ARRAYSIZE( matchStr ));
+	match.szName = L( "Match" );
+	match.Setup( &matchModel );
+	match.SetCharSize( QM_SMALLFONT );
+	match.SetCurrentValue( EngFuncs::GetCvarFloat( "online_gungame" ) ? 1 : 0 );
+	static const char *mutatorStr[] = { L( "None" ), L( "Low gravity" ), L( "Vampire" ), L( "One-hit kills" ) };
+	static CStringArrayModel mutatorModel( mutatorStr, V_ARRAYSIZE( mutatorStr ));
+	mutator.szName = L( "Mutator" );
+	mutator.Setup( &mutatorModel );
+	mutator.SetCharSize( QM_SMALLFONT );
+	mutator.SetCurrentValue( bound( 0, (int)EngFuncs::GetCvarFloat( "online_mutator" ), 3 ));
+	AddItem( match );
+	AddItem( mutator );
 	AddItem( lobbies );
 	AddItem( state );
 }
@@ -263,6 +282,8 @@ void CMenuOnline::_VidInit()
 	botCount.SetRect( 460, 370, 95, 32 );
 	password.SetRect( 350, 440, 205, 32 );
 	server.SetRect( 350, 510, 205, 32 );
+	match.SetRect( 350, 580, 205, 32 );
+	mutator.SetRect( 350, 650, 205, 32 );
 	lobbies.SetRect( 590, 230, -20, 400 );
 	state.SetRect( 590, 650, -20, 32 );
 }

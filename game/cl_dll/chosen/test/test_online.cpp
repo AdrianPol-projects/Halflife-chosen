@@ -38,6 +38,7 @@ static int argc_() { return (int)args.size(); }
 static char *argv_(int i) { return i < (int)args.size() ? (char *)args[i].c_str() : (char *)""; }
 static const char *levelName() { return "maps/crossfire.bsp"; }
 static const char *gameDirectory() { return "valve"; }
+static float cvarFloat(const char *) { return 0; }
 static cl_entity_t ent;
 static cl_entity_t *entity(int i) { return i == 1 ? &ent : nullptr; }
 
@@ -59,7 +60,7 @@ static bool pump(int ms, bool (*done)(void))
 int main(int argc, char **argv)
 {
     if (argc < 3) return 2;
-    gEngfuncs = { regVar, getCvar, addCmd, clientCmd, playerInfo, conPrintf, argc_, argv_, levelName, entity, gameDirectory };
+    gEngfuncs = { regVar, getCvar, addCmd, clientCmd, playerInfo, conPrintf, argc_, argv_, levelName, entity, gameDirectory, nullptr, cvarFloat };
     Online_Init();
     free(cvars["online_server"]->string);
     cvars["online_server"]->string = strdup(argv[2]);

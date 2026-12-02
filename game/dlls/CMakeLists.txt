@@ -60,6 +60,7 @@ set (SVDLL_SOURCES
 	buttons.cpp
 	cbase.cpp
 	chosen/bot.cpp
+	chosen/modes.cpp
 	client.cpp
 	combat.cpp
 	controller.cpp

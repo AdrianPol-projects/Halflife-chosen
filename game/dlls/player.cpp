@@ -34,6 +34,7 @@
 #include "decals.h"
 #include "gamerules.h"
 #include "game.h"
+#include "chosen/modes.h"
 #include "pm_shared.h"
 #include "hltv.h"
 
@@ -457,6 +458,9 @@ int CBasePlayer::TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, fl
 		// Refuse the damage
 		return 0;
 	}
+
+	// Half-Life Chosen: the one-hit kills mutator
+	flDamage = Modes_Damage( this, pAttacker, flDamage );
 
 	// keep track of amount of damage last sustained
 	m_lastDamageAmount = (int)flDamage;

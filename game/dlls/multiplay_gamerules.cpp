@@ -25,6 +25,7 @@
  
 #include	"skill.h"
 #include	"game.h"
+#include "chosen/modes.h"
 #include	"items.h"
 #include	"voice_gamemgr.h"
 #include	"hltv.h"
@@ -70,6 +71,7 @@ static CMultiplayGameMgrHelper g_GameMgrHelper;
 //*********************************************************
 CHalfLifeMultiplay::CHalfLifeMultiplay()
 {
+	Modes_LevelStart();
 	g_VoiceGameMgr.Init( &g_GameMgrHelper, gpGlobals->maxClients );
 	RefreshSkillData();
 	m_flIntermissionEndTime = 0;
@@ -187,6 +189,7 @@ extern cvar_t mp_chattime;
 //=========================================================
 void CHalfLifeMultiplay::Think( void )
 {
+	Modes_Think();
 	g_VoiceGameMgr.Update( gpGlobals->frametime );
 
 	///// Check game rules /////
@@ -430,6 +433,8 @@ void CHalfLifeMultiplay::ClientDisconnected( edict_t *pClient )
 {
 	if( pClient )
 	{
+		if( CBasePlayer *pChosen = (CBasePlayer *)CBaseEntity::Instance( pClient ) )
+			Modes_ClientDisconnect( pChosen );
 		CBasePlayer *pPlayer = (CBasePlayer *)CBaseEntity::Instance( pClient );
 
 		if( pPlayer )
@@ -516,6 +521,13 @@ void CHalfLifeMultiplay::PlayerSpawn( CBasePlayer *pPlayer )
 
 	pPlayer->m_iAutoWepSwitch = 1;
 	pPlayer->pev->weapons |= ( 1 << WEAPON_SUIT );
+
+	// Half-Life Chosen: the Gun Game arms the player itself
+	if( Modes_PlayerSpawn( pPlayer ) )
+	{
+		pPlayer->m_iAutoWepSwitch = iOldAutoWepSwitch;
+		return;
+	}
 
 	addDefault = TRUE;
 
@@ -606,6 +618,7 @@ void CHalfLifeMultiplay::PlayerKilled( CBasePlayer *pVictim, entvars_t *pKiller,
 		// killed by the world
 		pKiller->frags -= 1;
 	}
+	Modes_PlayerKilled( pVictim, peKiller );
 
 	// update the scores
 	// killed scores
@@ -918,6 +931,8 @@ int CHalfLifeMultiplay::WeaponShouldRespawn( CBasePlayerItem *pWeapon )
 //=========================================================
 BOOL CHalfLifeMultiplay::CanHavePlayerItem( CBasePlayer *pPlayer, CBasePlayerItem *pItem )
 {
+	if( !Modes_CanHaveItem( pPlayer, pItem ) )
+		return FALSE;
 	if( weaponstay.value > 0 )
 	{
 		if( pItem->iFlags() & ITEM_FLAG_LIMITINWORLD )
