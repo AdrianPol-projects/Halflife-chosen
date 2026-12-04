@@ -333,7 +333,7 @@ def build(bld):
 				'-sFORCE_FILESYSTEM=1', '-sEXPORTED_RUNTIME_METHODS=FS,IDBFS,addRunDependency,removeRunDependency',
 				'-lidbfs.js', '-lwebsocket.js',
 				# the relay connection of the client game code (a side module) uses these
-				'-sDEFAULT_LIBRARY_FUNCS_TO_INCLUDE=emscripten_websocket_close,emscripten_websocket_delete,emscripten_websocket_is_supported,emscripten_websocket_new,emscripten_websocket_send_binary,emscripten_websocket_send_utf,emscripten_websocket_set_onclose_callback_on_thread,emscripten_websocket_set_onerror_callback_on_thread,emscripten_websocket_set_onmessage_callback_on_thread,emscripten_websocket_set_onopen_callback_on_thread']
+				'-sDEFAULT_LIBRARY_FUNCS_TO_INCLUDE=emscripten_websocket_close,emscripten_websocket_delete,emscripten_websocket_is_supported,emscripten_websocket_new,emscripten_websocket_send_binary,emscripten_websocket_send_utf8_text,emscripten_websocket_set_onclose_callback_on_thread,emscripten_websocket_set_onerror_callback_on_thread,emscripten_websocket_set_onmessage_callback_on_thread,emscripten_websocket_set_onopen_callback_on_thread']
 
 		f(source = source,
 			target = 'xash',
