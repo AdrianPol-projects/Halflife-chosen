@@ -16,6 +16,8 @@ git submodule update --init --recursive --depth 1 \
     engine/3rdparty/vorbis/vorbis-src engine/3rdparty/opusfile/opusfile engine/3rdparty/libbacktrace/libbacktrace \
     engine/3rdparty/library_suffix engine/3rdparty/mbedtls/mbedtls engine/3rdparty/mpg123/mpg123
 
+python3 web/patch-library-suffix.py
+
 # engine: software renderer (SDL2 surfaces; no GL to translate)
 cd "$ROOT/engine"
 CC=emcc CXX=em++ AR=emar python3 waf configure -T release --disable-gl --enable-soft --enable-bundled-deps --disable-werror
