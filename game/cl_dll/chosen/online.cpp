@@ -8,6 +8,7 @@
 #include <cctype>
 #include <cstdio>
 #include <cstring>
+#include <deque>
 #include <string>
 
 #include "hud.h"
@@ -18,7 +19,7 @@
 #include "online.h"
 
 #define CHOSEN_NAME "Half-Life Chosen"
-#define CHOSEN_VERSION "1.5"
+#define CHOSEN_VERSION "1.6"
 
 // the relay server this build uses when online_server is empty
 #ifndef CHOSEN_PUBLIC_SERVER
@@ -43,7 +44,17 @@ enum Step
 
 enum Action { kActNone, kActHost, kActJoin, kActList };
 
-cvar_t *pServer, *pKey, *pPassword;
+cvar_t *pServer, *pKey, *pPassword, *pJoinPolicy;
+// online_join_policy: who may join the host's running game: open, ask (online_allow / online_deny) or closed
+std::string sentPolicy;
+struct JoinRequest { std::string id, player; };
+std::deque<JoinRequest> joinRequests;
+
+std::string joinPolicy(void)
+{
+    std::string p = pJoinPolicy && pJoinPolicy->string ? pJoinPolicy->string : "open";
+    return p == "ask" || p == "closed" ? p : "open";
+}
 // for the ONLINE menu page: the last message and the lobbies of the last list
 bool bMenuCvars;
 
@@ -241,6 +252,23 @@ void CmdLeave(void)
     say("left the lobby");
 }
 
+void answerJoin(bool yes)
+{
+    if (joinRequests.empty())
+    {
+        say("nobody is waiting to join");
+        return;
+    }
+    JoinRequest r = joinRequests.front();
+    joinRequests.pop_front();
+    if (relayStatus() == kRelayOnline)
+        relaySendText(("join_answer\t" + r.id + "\t" + (yes ? "yes" : "no")).c_str());
+    say(yes ? "letting %s in" : "%s stays out", r.player.c_str());
+}
+
+void CmdAllow(void) { answerJoin(true); }
+void CmdDeny(void) { answerJoin(false); }
+
 void CmdStatus(void)
 {
     static const char *const steps[] = { "idle", "connecting", "opening the lobby", "joining", "opening the tunnel",
@@ -257,8 +285,9 @@ void sendRequest(void)
     {
         // host <name> <max players> <host name> <mod> <version> <password hash>
         std::string cmd = "host\t" + lobbyName + "\t" + std::to_string(nMaxPlayers) + "\t" + cleanField(playerName()) +
-            "\t" + gameDir() + "\t" + version() + "\t" + passwordHash();
+            "\t" + gameDir() + "\t" + version() + "\t" + passwordHash() + "\t" + joinPolicy();
         relaySendText(cmd.c_str());
+        sentPolicy = joinPolicy();
         setStep(kStepWaitHosted);
     }
     else if (nAction == kActJoin)
@@ -312,9 +341,13 @@ void handleText(const std::string &msg)
     else if (cmd == "hosted" && nStep == kStepWaitHosted)
     {
         relaySetHostGamePort(gamePort());
-        relaySendText("state\twaiting");
+        // the host's game starts right away: who comes in after that follows online_join_policy
+        relaySendText("state\tplaying");
+        joinRequests.clear();
         setStep(kStepHost);
-        say("lobby \"%s\" is open: friends type  online_join \"%s\"", lobbyName.c_str(), lobbyName.c_str());
+        say("lobby \"%s\" is open (%s): others pick it in ONLINE, on the server's page or type  online_join \"%s\"",
+            lobbyName.c_str(), sentPolicy == "open" ? "anybody can join" : sentPolicy == "ask" ? "you let players in" : "locked",
+            lobbyName.c_str());
         if (!hostMap.empty())
         {
             char buf[128];
@@ -343,6 +376,16 @@ void handleText(const std::string &msg)
         gEngfuncs.Con_Printf("%s%s%s\n", who.c_str(), who.empty() ? "" : ": ", text.c_str());
         std::string line = (who.empty() ? text : who + ": " + text) + "\n";
         gHUD.m_SayText.SayTextPrint(line.c_str(), (int)line.size() + 1, -1);
+    }
+    else if (cmd == "join_request" && nStep == kStepHost)
+    {
+        joinRequests.push_back({ msgField(msg, 1), msgField(msg, 2) });
+        say("%s wants to join: online_allow or online_deny", msgField(msg, 2).c_str());
+    }
+    else if (cmd == "join_wait" && nStep == kStepWaitJoined)
+    {
+        setStep(kStepWaitJoined);
+        say("the game is running: waiting for the host to let you in ...");
     }
     else if (cmd == "peer_join")
         say("%s joined the lobby", msgField(msg, 2).c_str());
@@ -411,6 +454,7 @@ void Online_Init(void)
     pServer = gEngfuncs.pfnRegisterVariable("online_server", CHOSEN_PUBLIC_SERVER, FCVAR_ARCHIVE);
     pKey = gEngfuncs.pfnRegisterVariable("online_key", "", FCVAR_ARCHIVE);
     pPassword = gEngfuncs.pfnRegisterVariable("online_password", "", 0);
+    pJoinPolicy = gEngfuncs.pfnRegisterVariable("online_join_policy", "open", FCVAR_ARCHIVE);
     gEngfuncs.pfnRegisterVariable("online_state", "", 0);
     gEngfuncs.pfnRegisterVariable("online_lobbies", "", 0);
     // the match the host's server plays: mp_match and mp_mutator (game/dlls/chosen/modes.cpp)
@@ -423,6 +467,8 @@ void Online_Init(void)
     gEngfuncs.pfnAddCommand("online_say", CmdSay);
     gEngfuncs.pfnAddCommand("online_leave", CmdLeave);
     gEngfuncs.pfnAddCommand("online_status", CmdStatus);
+    gEngfuncs.pfnAddCommand("online_allow", CmdAllow);
+    gEngfuncs.pfnAddCommand("online_deny", CmdDeny);
 }
 
 void Online_Frame(double time)
@@ -450,8 +496,16 @@ void Online_Frame(double time)
     while (relayReadText(msg, sizeof(msg)))
         handleText(msg);
 
-    if ((nStep == kStepWaitHosted || nStep == kStepWaitJoined || nStep == kStepWaitList) && stepTimedOut(10))
+    if ((nStep == kStepWaitHosted || nStep == kStepWaitJoined || nStep == kStepWaitList) &&
+        stepTimedOut(nStep == kStepWaitJoined ? 70 : 10))   // the host may take a while to let a player in
         fail("the server didn't answer in time");
+
+    // online_join_policy changed while hosting: the relay hears it
+    if (nStep == kStepHost && relayStatus() == kRelayOnline && joinPolicy() != sentPolicy)
+    {
+        sentPolicy = joinPolicy();
+        relaySendText(("join_policy\t" + sentPolicy).c_str());
+    }
 
     if (nStep == kStepWaitPort)
     {

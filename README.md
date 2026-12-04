@@ -44,6 +44,27 @@ console: `bot_quota 4` keeps 4 bots in the game (also after a map change), `addb
 adds one, `kickbots` removes them, `bot_skill 1-5` sets how good new bots are (default 3).
 
 
+## Public online lobbies
+
+Anybody can play online, with no account, no key and no port forwarding: the public server
+**[halflife.pi-mole.com](https://halflife.pi-mole.com/)** keeps a list of lobbies that everyone sees and can join. Desktop, Android and browser
+players play together (everybody needs the same version).
+
+- **Host a lobby:** Multiplayer › **Online** › *Host lobby* (map, players, bots, match, mutator, password and *Join during game* on
+  the same page), or the console: `online_host "name" [map] [players] [bots]`. In a web browser: open **https://halflife.pi-mole.com/play/**, pick your game files once
+  (they stay in the browser), then host the same way.
+- **Join a lobby:** Multiplayer › Online, pick a lobby, *Join lobby* (or `online_list`, `online_join "name"`). Or open **https://halflife.pi-mole.com/**, the live page with every lobby, and click
+  **Join in browser** under one: the game starts in the browser and goes straight into that lobby.
+- **Lobby settings** (the host):
+  - **Password** (optional): makes the lobby private: only players who type the same password get in.
+  - **Join during game:** *anybody* can join the running game, *the host lets them in* (each player waits until
+    you answer: Multiplayer › Online › *Let in* / *Turn away*, or `online_allow` / `online_deny`), or *locked* (nobody new gets in).
+    Console: `online_join_policy open|ask|closed`.
+- **Limits:** the server is a small Raspberry Pi, so it runs at most **4 public lobbies of this game at once**
+  (and a limited number of players). When they are all taken, a new lobby says the server is busy: try again later.
+  Whoever has the server's **key** (`online_key KEY`) can always host and connect, even when the public slots are full.
+
+
 ## In a web browser
 
 Every Half-Life Chosen server (the relay) serves the game at `/play/`: Xash3D FWGS built for WebAssembly

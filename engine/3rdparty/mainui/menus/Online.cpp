@@ -178,8 +178,17 @@ public:
 	void JoinSelected() { Join( lobbies.GetCurrentIndex()); }
 	void Leave() { EngFuncs::ClientCmd( false, "online_leave\n" ); }
 
+	// who may join the host's running game (online_join_policy); a waiting player is let in here
+	void PolicyChanged()
+	{
+		static const char *const policies[] = { "open", "ask", "closed" };
+		EngFuncs::CvarSetString( "online_join_policy", policies[bound( 0, (int)policy.GetCurrentValue(), 2 )] );
+	}
+	void Allow() { EngFuncs::ClientCmd( false, "online_allow\n" ); }
+	void Deny() { EngFuncs::ClientCmd( false, "online_deny\n" ); }
+
 	CMenuField server, lobbyName, mapName, maxPlayers, botCount, password;
-	CMenuSpinControl match, mutator;
+	CMenuSpinControl match, mutator, policy;
 	CMenuTable lobbies;
 	CMenuLobbyModel lobbiesModel;
 	CMenuAction state;
@@ -211,6 +220,10 @@ void CMenuOnline::_Init( void )
 	AddButton( L( "Refresh" ), L( "Ask the server for its lobbies" ), PC_REFRESH, VoidCb( &CMenuOnline::Refresh ));
 	AddButton( L( "Leave lobby" ), L( "Leave the lobby you are in" ), "gfx/shell/btn_chosen_leave",
 		VoidCb( &CMenuOnline::Leave ));
+	AddButton( L( "Let in" ), L( "Your lobby: let in the player who asked to join (Join during game: I let them in)" ),
+		"gfx/shell/btn_chosen_allow", VoidCb( &CMenuOnline::Allow ));
+	AddButton( L( "Turn away" ), L( "Your lobby: the player who asked to join stays out" ), "gfx/shell/btn_chosen_deny",
+		VoidCb( &CMenuOnline::Deny ));
 	AddButton( L( "Done" ), L( "Go back to the Multiplayer menu" ), PC_DONE, VoidCb( &CMenuOnline::Hide ));
 
 	server.szName = L( "Server (empty: the public one)" );
@@ -268,8 +281,19 @@ void CMenuOnline::_Init( void )
 	mutator.Setup( &mutatorModel );
 	mutator.SetCharSize( QM_SMALLFONT );
 	mutator.SetCurrentValue( bound( 0, (int)EngFuncs::GetCvarFloat( "online_mutator" ), 3 ));
+	static const char *policyStr[] = { L( "Join during game: anybody" ), L( "Join during game: I let them in" ), L( "Join during game: locked" ) };
+	static CStringArrayModel policyModel( policyStr, V_ARRAYSIZE( policyStr ));
+	policy.szName = L( "Players joining the running game" );
+	policy.Setup( &policyModel );
+	policy.SetCharSize( QM_SMALLFONT );
+	{
+		const char *p = EngFuncs::GetCvarString( "online_join_policy" );
+		policy.SetCurrentValue( !strcmp( p, "ask" ) ? 1 : !strcmp( p, "closed" ) ? 2 : 0 );
+	}
+	policy.onChanged = VoidCb( &CMenuOnline::PolicyChanged );
 	AddItem( match );
 	AddItem( mutator );
+	AddItem( policy );
 	AddItem( lobbies );
 	AddItem( state );
 }
@@ -284,6 +308,7 @@ void CMenuOnline::_VidInit()
 	server.SetRect( 350, 510, 205, 32 );
 	match.SetRect( 350, 580, 205, 32 );
 	mutator.SetRect( 350, 650, 205, 32 );
+	policy.SetRect( 350, 720, 205, 32 );
 	lobbies.SetRect( 590, 230, -20, 400 );
 	state.SetRect( 590, 650, -20, 32 );
 }
