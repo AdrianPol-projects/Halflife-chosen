@@ -43,6 +43,15 @@ heals 25, up to 200), `3` one-hit kills. The server runs them, so bots play them
 console: `bot_quota 4` keeps 4 bots in the game (also after a map change), `addbot [skill] [name]`
 adds one, `kickbots` removes them, `bot_skill 1-5` sets how good new bots are (default 3).
 
+
+## In a web browser
+
+Every Half-Life Chosen server (the relay) serves the game at `/play/`: Xash3D FWGS built for WebAssembly
+(software renderer), with the engine's libraries and the Half-Life game code as WebAssembly side modules,
+started by the Chosen web launcher (`web/`). Pick your `valve` folder once; it stays in the browser, nothing
+is uploaded, and saves are kept there too. Online play in the browser isn't there yet (the engine's network
+still needs the page's virtual UDP). Built by `scripts/build-web.sh`.
+
 ## What's done
 
 | | |

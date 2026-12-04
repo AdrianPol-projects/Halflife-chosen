@@ -127,6 +127,7 @@ set (CLDLL_SOURCES
 list(APPEND CLDLL_SOURCES
 	chosen/netrelay.cpp
 	chosen/online.cpp
+	chosen/webnet.cpp
 )
 
 list(APPEND CLDLL_SOURCES

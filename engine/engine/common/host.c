@@ -1189,6 +1189,17 @@ static void Sys_Quit_f( void )
 Host_Main
 =================
 */
+#if XASH_EMSCRIPTEN
+static double web_oldtime;
+
+static void Host_WebFrame( void )
+{
+	double newtime = Platform_DoubleTime();
+	COM_Frame( newtime - web_oldtime );
+	web_oldtime = newtime;
+}
+#endif
+
 int EXPORT Host_Main( int argc, char **argv, const char *progname, int bChangeGame, pfnChangeGame pChangeGame )
 {
 	static double oldtime;
@@ -1364,6 +1375,11 @@ int EXPORT Host_Main( int argc, char **argv, const char *progname, int bChangeGa
 #endif
 
 	// main window message loop
+#if XASH_EMSCRIPTEN
+	// Half-Life Chosen, web version: the browser calls a frame at a time
+	web_oldtime = oldtime;
+	emscripten_set_main_loop( Host_WebFrame, 0, 1 );
+#endif
 	while( host.status != HOST_CRASHED )
 	{
 		double newtime = Platform_DoubleTime();

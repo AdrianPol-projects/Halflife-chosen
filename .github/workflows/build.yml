@@ -112,9 +112,28 @@ jobs:
           path: engine/android/app/build/outputs/apk/continuous/*.apk
           if-no-files-found: error
 
+  # the web version (the relay serves it at /play/): engine + game code as WebAssembly modules
+  web:
+    name: Web (WebAssembly)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 4.0.15
+      - name: Build
+        run: |
+          sudo apt-get update && sudo apt-get install -y ninja-build zip
+          sh scripts/build-web.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: halflife-chosen-web
+          path: HalfLifeChosen-*-web.zip
+          if-no-files-found: error
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, android]
+    needs: [windows, android, web]
     runs-on: ubuntu-latest
     permissions:
       contents: write

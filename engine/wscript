@@ -394,6 +394,11 @@ def configure(conf):
 	enforce_pic = conf.env.DEST_OS != 'psvita' and not conf.env.STATIC_LINKING
 	conf.check_pic(enforce_pic)
 
+	# Half-Life Chosen, web version: shared libraries are WebAssembly side modules
+	if conf.env.DEST_OS == 'emscripten':
+		for v in ['LINKFLAGS_cshlib', 'LINKFLAGS_cxxshlib']:
+			conf.env.append_unique(v, ['-sSIDE_MODULE=1'])
+
 	# NOTE: We restrict 64-bit builds ONLY for Win/Linux running on Intel architecture
 	# Because compatibility with original GoldSrc
 	# NOTE: Since modern OSX (since Catalina) don't support 32-bit applications, there is no point
