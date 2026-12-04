@@ -396,6 +396,8 @@ def configure(conf):
 
 	# Half-Life Chosen, web version: shared libraries are WebAssembly side modules
 	if conf.env.DEST_OS == 'emscripten':
+		if not conf.env.DEST_CPU:
+			conf.env.DEST_CPU = 'wasm32'
 		for v in ['LINKFLAGS_cshlib', 'LINKFLAGS_cxxshlib']:
 			conf.env.append_unique(v, ['-sSIDE_MODULE=1'])
 
