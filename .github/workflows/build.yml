@@ -79,6 +79,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          # Gradle's downloads between runs: Maven Central often refuses GitHub's runners (HTTP 429)
+          cache: gradle
       - name: Android SDK packages
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
@@ -95,7 +97,22 @@ jobs:
           git submodule update --init --checkout --depth 1 engine/3rdparty/nanogl engine/3rdparty/gl4es/gl4es
       - name: Build
         working-directory: engine/android
-        run: ./gradlew assembleContinuous --no-daemon
+        run: |
+          # Google's copy of Maven Central first, Maven Central itself after it (it rate-limits CI runners)
+          mkdir -p ~/.gradle/init.d
+          # (before settings.gradle.kts: its repositories come after this one; a 404 here falls through to them)
+          cat > ~/.gradle/init.d/mirror.gradle <<'EOF'
+          beforeSettings { s ->
+            s.pluginManagement.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }
+            s.dependencyResolutionManagement.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }
+          }
+          EOF
+          # downloads that still fail with 429: try again after a pause
+          for i in 1 2 3; do
+            ./gradlew assembleContinuous --no-daemon && exit 0
+            echo "gradle failed (try $i), again in $((i * 60)) s"; sleep $((i * 60))
+          done
+          exit 1
       # a library whose CMake step fails is simply left out of the APK: check they are all there
       - name: Check the APK
         run: |
