@@ -13,3 +13,4 @@ float Modes_Damage( CBasePlayer *pVictim, CBaseEntity *pAttacker, float flDamage
 void Modes_Think( void );                                    // every server frame
 void Modes_LevelStart( void );                               // a new map
 void Modes_ClientDisconnect( CBasePlayer *pPlayer );
+bool Modes_CanRespawn( CBasePlayer *pPlayer );                // Last Man Standing: who is out stays down

@@ -32,9 +32,11 @@ You need your own Half-Life (Steam): its `valve` folder has all the game data.
 from the list and join it. Games go through the public server **halflife.pi-mole.com**, which also
 shows a live view of the games at https://halflife.pi-mole.com.
 
-**Gun Game and mutators:** *Match* and *Mutator* on the Online page, or the server's console:
-`mp_gungame 1` (every kill gives the next weapon: pistol, .357, shotgun, MP5, crossbow, RPG, gauss, egon,
-hornets, then the crowbar; a crowbar kill wins the map), `mp_mutator 1` low gravity, `2` vampire (a kill
+**Match types and mutators:** *Match* and *Mutator* on the Online page, or the server's console:
+`mp_match 1` Gun Game (every kill gives the next weapon: pistol, .357, shotgun, MP5, crossbow, RPG, gauss, egon,
+hornets, then the crowbar; a crowbar kill wins the map), `mp_match 2` Last Man Standing (3 lives each, the
+last one left wins the round), `mp_match 3` Juggernaut (the first to score becomes it: 300 health, bigger;
+whoever kills the juggernaut becomes it; 10 kills as the juggernaut win), `mp_mutator 1` low gravity, `2` vampire (a kill
 heals 25, up to 200), `3` one-hit kills. The server runs them, so bots play them too.
 
 **Bots:** the Bots field on the Online page and on Multiplayer → LAN game → Create game, or in the
@@ -51,7 +53,7 @@ adds one, `kickbots` removes them, `bot_skill 1-5` sets how good new bots are (d
 | **Public server** halflife.pi-mole.com (relay `SITE=halflife` on the Pi), the default for `online_server` | done, live |
 | **ONLINE page** in the menus (Multiplayer → Online), Bots field in Create game | done, compiled, not played |
 | **Bots** (`game/dlls/chosen/bot.cpp`): roam without waypoints, steer around walls, drops and lava, pick up weapons/ammo/health, choose a weapon for the distance, aim with skill-based error and reaction time, strafe, respawn | done, compiled, not played |
-| **Gun Game and mutators** (`game/dlls/chosen/modes.cpp`): gun game, low gravity, vampire, one-hit kills; Match and Mutator on the ONLINE page | done, compiled, not played |
+| **Match types and mutators** (`game/dlls/chosen/modes.cpp`): gun game, last man standing, juggernaut, low gravity, vampire, one-hit kills; Match and Mutator on the ONLINE page | done, compiled, not played |
 | Android: its own app ids (`com.adrianpol.halflifechosen`), the engine APK builds this `game/` | done |
 
 ## Online play in the console

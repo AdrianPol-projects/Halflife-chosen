@@ -160,7 +160,7 @@ public:
 		players = bound( 2, players, MAX_CLIENTS );
 		bots = bound( 0, bots, MAX_CLIENTS - players );
 		SetPassword();
-		EngFuncs::CvarSetValue( "online_gungame", match.GetCurrentValue());
+		EngFuncs::CvarSetValue( "online_match", match.GetCurrentValue());
 		EngFuncs::CvarSetValue( "online_mutator", mutator.GetCurrentValue());
 		if( EngFuncs::GetCvarFloat( "host_serverstate" ))
 			EngFuncs::HostEndGame( "starting new server" );
@@ -256,12 +256,12 @@ void CMenuOnline::_Init( void )
 	AddItem( botCount );
 	AddItem( password );
 	AddItem( server );
-	static const char *matchStr[] = { L( "Deathmatch" ), L( "Gun Game" ) };
+	static const char *matchStr[] = { L( "Deathmatch" ), L( "Gun Game" ), L( "Last Man Standing" ), L( "Juggernaut" ) };
 	static CStringArrayModel matchModel( matchStr, V_ARRAYSIZE( matchStr ));
 	match.szName = L( "Match" );
 	match.Setup( &matchModel );
 	match.SetCharSize( QM_SMALLFONT );
-	match.SetCurrentValue( EngFuncs::GetCvarFloat( "online_gungame" ) ? 1 : 0 );
+	match.SetCurrentValue( bound( 0, (int)EngFuncs::GetCvarFloat( "online_match" ), 3 ));
 	static const char *mutatorStr[] = { L( "None" ), L( "Low gravity" ), L( "Vampire" ), L( "One-hit kills" ) };
 	static CStringArrayModel mutatorModel( mutatorStr, V_ARRAYSIZE( mutatorStr ));
 	mutator.szName = L( "Mutator" );

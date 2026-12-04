@@ -18,7 +18,7 @@
 #include "online.h"
 
 #define CHOSEN_NAME "Half-Life Chosen"
-#define CHOSEN_VERSION "1.2"
+#define CHOSEN_VERSION "1.3"
 
 // the relay server this build uses when online_server is empty
 #ifndef CHOSEN_PUBLIC_SERVER
@@ -319,9 +319,9 @@ void handleText(const std::string &msg)
         {
             char buf[128];
             // bot_quota after map: the server library (which has the cvar) loads with the first map
-            snprintf(buf, sizeof(buf), "maxplayers %d; deathmatch 1; map %s; bot_quota %d; mp_gungame %d; mp_mutator %d\n",
+            snprintf(buf, sizeof(buf), "maxplayers %d; deathmatch 1; map %s; bot_quota %d; mp_match %d; mp_mutator %d\n",
                      nMaxPlayers + nBots,
-                     hostMap.c_str(), nBots, (int)gEngfuncs.pfnGetCvarFloat("online_gungame"), (int)gEngfuncs.pfnGetCvarFloat("online_mutator"));
+                     hostMap.c_str(), nBots, (int)gEngfuncs.pfnGetCvarFloat("online_match"), (int)gEngfuncs.pfnGetCvarFloat("online_mutator"));
             gEngfuncs.pfnClientCmd(buf);
         }
     }
@@ -413,8 +413,8 @@ void Online_Init(void)
     pPassword = gEngfuncs.pfnRegisterVariable("online_password", "", 0);
     gEngfuncs.pfnRegisterVariable("online_state", "", 0);
     gEngfuncs.pfnRegisterVariable("online_lobbies", "", 0);
-    // the match the host's server plays: mp_gungame and mp_mutator (game/dlls/chosen/modes.cpp)
-    gEngfuncs.pfnRegisterVariable("online_gungame", "0", FCVAR_ARCHIVE);
+    // the match the host's server plays: mp_match and mp_mutator (game/dlls/chosen/modes.cpp)
+    gEngfuncs.pfnRegisterVariable("online_match", "0", FCVAR_ARCHIVE);
     gEngfuncs.pfnRegisterVariable("online_mutator", "0", FCVAR_ARCHIVE);
     bMenuCvars = gEngfuncs.Cvar_Set != NULL;
     gEngfuncs.pfnAddCommand("online_host", CmdHost);
