@@ -49,8 +49,10 @@ adds one, `kickbots` removes them, `bot_skill 1-5` sets how good new bots are (d
 Every Half-Life Chosen server (the relay) serves the game at `/play/`: Xash3D FWGS built for WebAssembly
 (software renderer), with the engine's libraries and the Half-Life game code as WebAssembly side modules,
 started by the Chosen web launcher (`web/`). Pick your `valve` folder once; it stays in the browser, nothing
-is uploaded, and saves are kept there too. Online play in the browser isn't there yet (the engine's network
-still needs the page's virtual UDP). Built by `scripts/build-web.sh`.
+is uploaded, and saves are kept there too. Online lobbies work in the browser too: the engine's UDP sockets are
+the page's in-memory sockets (`engine/engine/platform/emscripten/webnet.cpp`), and the relay tunnel carries them
+over the server's WebSocket, so browser and desktop players meet in the same lobbies. Built by
+`scripts/build-web.sh`.
 
 ## What's done
 

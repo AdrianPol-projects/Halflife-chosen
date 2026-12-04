@@ -25,6 +25,53 @@ GNU General Public License for more details.
 #include <SDL_thread.h>
 #endif
 
+#if XASH_EMSCRIPTEN
+/*
+Half-Life Chosen, web version: browsers can't send UDP. The engine's datagrams go to the in-page virtual
+UDP (platform/emscripten/webnet.cpp), where the relay tunnel of the client game code (netrelay.cpp, a
+WebSocket) picks them up: every address is 127.0.0.1, only the port counts.
+*/
+#include "webnet.h"
+
+static int Web_SendTo( int s, const void *buf, size_t len, int flags, const struct sockaddr *to, int tolen )
+{
+	(void)flags; (void)tolen;
+	return vnet_sendto( s, ntohs( ((const struct sockaddr_in *)to)->sin_port ), buf, len ) < 0 ? -1 : (int)len;
+}
+
+static int Web_RecvFrom( int s, void *buf, size_t len, int flags, struct sockaddr *from, WSAsize_t *fromlen )
+{
+	uint16_t port;
+	struct sockaddr_in *in = (struct sockaddr_in *)from;
+	int n = vnet_recvfrom( s, &port, buf, len );
+
+	(void)flags;
+	memset( in, 0, sizeof( *in ));
+	if( n <= 0 )
+	{
+		errno = EWOULDBLOCK;
+		return -1;
+	}
+	in->sin_family = AF_INET;
+	in->sin_port = htons( port );
+	in->sin_addr.s_addr = htonl( 0x7f000001 );
+	if( fromlen )
+		*fromlen = sizeof( *in );
+	return n;
+}
+
+static int Web_Close( int s )
+{
+	vnet_close( s );
+	return 0;
+}
+
+#undef closesocket
+#define sendto Web_SendTo
+#define recvfrom Web_RecvFrom
+#define closesocket Web_Close
+#endif
+
 #define NET_USE_FRAGMENTS
 
 #define MAX_LOOPBACK		4
@@ -1595,6 +1642,18 @@ static int NET_IPSocket( const char *net_iface, int port, int family )
 
 	if( family == AF_INET6 )
 		pfamily = PF_INET6;
+
+#if XASH_EMSCRIPTEN
+	// Half-Life Chosen, web version: a socket of the in-page virtual UDP (IPv4 only)
+	if( family != AF_INET || NET_IsSocketError(( net_socket = vnet_socket( ))))
+		return INVALID_SOCKET;
+	if( vnet_bind( net_socket, port == PORT_ANY ? 0 : port ) != 0 )
+	{
+		vnet_close( net_socket );
+		return INVALID_SOCKET;
+	}
+	return net_socket;
+#endif
 
 	if( NET_IsSocketError(( net_socket = socket( pfamily, SOCK_DGRAM, IPPROTO_UDP ))))
 	{

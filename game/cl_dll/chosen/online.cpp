@@ -18,7 +18,7 @@
 #include "online.h"
 
 #define CHOSEN_NAME "Half-Life Chosen"
-#define CHOSEN_VERSION "1.4"
+#define CHOSEN_VERSION "1.5"
 
 // the relay server this build uses when online_server is empty
 #ifndef CHOSEN_PUBLIC_SERVER

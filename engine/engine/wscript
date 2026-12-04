@@ -219,6 +219,11 @@ def build(bld):
 	if bld.get_define('XASH_STATIC_LIBS'):
 		source += ['platform/misc/lib_static.c']
 
+	# Half-Life Chosen, web version: the in-page virtual UDP (the engine's sockets, the relay tunnel)
+	if bld.env.DEST_OS == 'emscripten':
+		source += ['platform/emscripten/webnet.cpp']
+		includes += ['platform/emscripten']
+
 	if bld.env.DEST_OS == 'win32':
 		libs += ['USER32', 'SHELL32', 'GDI32', 'ADVAPI32', 'DBGHELP', 'PSAPI', 'WS2_32']
 		if bld.env.DEST_SIZEOF_VOID_P > 4:
@@ -326,7 +331,9 @@ def build(bld):
 			linkflags = ['-sINITIAL_MEMORY=268435456', '-sALLOW_MEMORY_GROWTH=1', '-sSTACK_SIZE=16777216',
 				'-sMAIN_MODULE=1', '-sMODULARIZE=1', '-sEXPORT_ES6=1', '-sEXPORT_NAME=xash', '-sENVIRONMENT=web',
 				'-sFORCE_FILESYSTEM=1', '-sEXPORTED_RUNTIME_METHODS=FS,IDBFS,addRunDependency,removeRunDependency',
-				'-lidbfs.js', '-lwebsocket.js']
+				'-lidbfs.js', '-lwebsocket.js',
+				# the relay connection of the client game code (a side module) uses these
+				'-sDEFAULT_LIBRARY_FUNCS_TO_INCLUDE=emscripten_websocket_close,emscripten_websocket_delete,emscripten_websocket_is_supported,emscripten_websocket_new,emscripten_websocket_send_binary,emscripten_websocket_send_utf,emscripten_websocket_set_onclose_callback_on_thread,emscripten_websocket_set_onerror_callback_on_thread,emscripten_websocket_set_onmessage_callback_on_thread,emscripten_websocket_set_onopen_callback_on_thread']
 
 		f(source = source,
 			target = 'xash',

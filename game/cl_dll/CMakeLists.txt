@@ -123,11 +123,14 @@ set (CLDLL_SOURCES
 	../public/safe_snprintf.c
 )
 
-# Half-Life Chosen: online lobbies through a relay server
+# Half-Life Chosen: online lobbies through a relay server (web version: webnet.h is the engine's,
+# engine/engine/platform/emscripten; the functions come from the engine at load time)
+if(EMSCRIPTEN)
+	include_directories(${CMAKE_SOURCE_DIR}/../engine/engine/platform/emscripten)
+endif()
 list(APPEND CLDLL_SOURCES
 	chosen/netrelay.cpp
 	chosen/online.cpp
-	chosen/webnet.cpp
 )
 
 list(APPEND CLDLL_SOURCES
