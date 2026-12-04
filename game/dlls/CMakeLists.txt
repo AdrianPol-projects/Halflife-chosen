@@ -210,7 +210,7 @@ else()
 			WORLD_READ WORLD_EXECUTE)
 endif()
 
-if(CMAKE_BUILD_TYPE MATCHES "Release" AND NOT WIN32 AND NOT XASH_PS4)
+if(CMAKE_BUILD_TYPE MATCHES "Release" AND NOT WIN32 AND NOT XASH_PS4 AND NOT EMSCRIPTEN)
 	if(APPLE)
 		# Apple strip treats -s as a symbol list file, -x keeps exported symbols
 		set(STRIP_FLAGS -x)
