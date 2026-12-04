@@ -14,7 +14,7 @@ git submodule update --init --recursive --depth 1 \
     engine/3rdparty/mainui/miniutl engine/3rdparty/extras/xash-extras engine/3rdparty/opus/opus \
     engine/3rdparty/bzip2/bzip2 engine/3rdparty/MultiEmulator engine/3rdparty/libogg/libogg \
     engine/3rdparty/vorbis/vorbis-src engine/3rdparty/opusfile/opusfile engine/3rdparty/libbacktrace/libbacktrace \
-    engine/3rdparty/library_suffix engine/3rdparty/mbedtls/mbedtls engine/3rdparty/mpg123/mpg123
+    engine/3rdparty/library_suffix engine/3rdparty/mbedtls/mbedtls engine/3rdparty/mpg123/mpg123 game/freevgui
 
 python3 web/patch-library-suffix.py
 
