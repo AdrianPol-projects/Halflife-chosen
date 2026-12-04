@@ -142,6 +142,8 @@ Then you can use another oneliner to query all variables:
 		#define XASH_NSWITCH 1
 	#elif defined __vita__
 		#define XASH_PSVITA 1
+	#elif defined __EMSCRIPTEN__ // Half-Life Chosen, web version
+		#define XASH_EMSCRIPTEN 1
 	#elif defined __wasi__
 		#define XASH_WASI 1
 	#elif defined __sun__
